@@ -1,11 +1,11 @@
 #!/bin/bash
-# Vibe Learning：安装，或者更新到最新（只支持 Mac）。
+# Vibe Learning：安装，或者从本地源码更新（只支持 Mac）。
 #
-#   curl -fsSL https://raw.githubusercontent.com/Tasihi89/vibe-learning/main/install.sh | bash
+#   bash install.sh
 #
 # 做的事：
-#   1. 确认这台 Mac 上装了 Claude Code
-#   2. 把程序放到 ~/.claude/skills/vibe-learning/（它同时是一个 Claude Code skill，打 /vibe-learning 就能用）
+#   1. 确认这台 Mac 上装了 Codex
+#   2. 把程序放到 ~/.codex/skills/vibe-learning/（它同时是一个 Codex skill，输入 $vibe-learning 就能用）
 #   3. 找一个 18 版以上的 Node；没有就下载官方的一份，只放在 ~/.vibe-learning/_node/，不动系统
 #   4. 运行 setup.mjs：在「应用程序」里做 Vibe Learning 图标、桌面放一个快捷方式、打开首页
 # 学习记录在 ~/.vibe-learning/，更新时不动。
@@ -14,12 +14,10 @@
 # VIBE_LEARNING_HOME（数据目录）、VIBE_LEARNING_APP_DIR、VIBE_LEARNING_DESKTOP、VIBE_LEARNING_NO_OPEN、VIBE_LEARNING_NODE_DOWNLOAD
 set -euo pipefail
 
-# 整个脚本包在 main 里：用 curl … | bash 运行时，bash 先读完整个脚本再执行
+# 整个脚本包在 main 里：运行时，bash 先读完整个脚本再执行
 main() {
 
-  REPO="Tasihi89/vibe-learning"
-  BRANCH="main"
-  DIR="${VIBE_LEARNING_DIR:-$HOME/.claude/skills/vibe-learning}"
+  DIR="${VIBE_LEARNING_DIR:-$HOME/.codex/skills/vibe-learning}"
   DATA="${VIBE_LEARNING_HOME:-$HOME/.vibe-learning}"
   NODE_MAJOR=22
 
@@ -28,45 +26,29 @@ main() {
 
   [ "$(uname -s)" = "Darwin" ] || fail "Vibe Learning 目前只支持 Mac。"
 
-  # ---------- 1. Claude Code ----------
-  step "检查 Claude Code"
-  CLAUDE="$(command -v claude 2>/dev/null || true)"
-  for c in "$HOME/.local/bin/claude" "$HOME/.claude/local/claude" /opt/homebrew/bin/claude /usr/local/bin/claude; do
-    if [ -z "$CLAUDE" ] && [ -x "$c" ]; then CLAUDE="$c"; fi
+  # ---------- 1. Codex ----------
+  step "检查 Codex"
+  CODEX="$(command -v codex 2>/dev/null || true)"
+  for c in "$HOME/.local/bin/codex" "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex" /opt/homebrew/bin/codex /usr/local/bin/codex; do
+    if [ -z "$CODEX" ] && [ -x "$c" ]; then CODEX="$c"; fi
   done
-  [ -n "$CLAUDE" ] || fail "这台电脑上找不到 Claude Code。先装好它并登录（https://claude.com/claude-code），再运行一次。"
-  # 图标会记下现在的 PATH，确保里面有 claude
-  export PATH="$(dirname "$CLAUDE"):$PATH"
-  echo "  找到了：$CLAUDE"
+  [ -n "$CODEX" ] || fail "这台电脑上找不到 Codex。先装好它并登录，再运行一次。"
+  # 图标会记下现在的 PATH，确保里面有 codex
+  export PATH="$(dirname "$CODEX"):$PATH"
+  echo "  找到了：$CODEX"
 
   # ---------- 2. 程序 ----------
-  step "下载 Vibe Learning"
-  mkdir -p "$(dirname "$DIR")"
-  if [ -e "$DIR" ] && [ ! -f "$DIR/serve.mjs" ]; then
-    fail "$DIR 已经有别的东西了（不是 Vibe Learning）。挪走它再运行一次。"
+  step "安装本地 Codex 版 Vibe Learning"
+  SRC="$(cd "${VIBE_LEARNING_SOURCE:-$(dirname "$0")}" && pwd -P)"
+  [ -f "$SRC/codex.mjs" ] && [ -f "$SRC/serve.mjs" ] || fail "请从 Codex 版源码目录运行 bash install.sh。"
+  if [ -e "$DIR" ] && [ ! -f "$DIR/codex.mjs" ]; then
+    fail "$DIR 里已有其他程序，未覆盖。"
   fi
-  can_git() { /usr/bin/xcode-select -p >/dev/null 2>&1 && command -v git >/dev/null 2>&1; }
-  if [ -n "${VIBE_LEARNING_SOURCE:-}" ]; then
-    mkdir -p "$DIR"
-    rsync -a --delete --exclude .git --exclude local "$VIBE_LEARNING_SOURCE/" "$DIR/"
-    echo "  从 $VIBE_LEARNING_SOURCE 复制好了"
-  elif [ -d "$DIR/.git" ] && can_git; then
-    git -C "$DIR" pull --ff-only --quiet || fail "$DIR 里的文件改过，没法自动更新。用 git 自己合并一下，或者删掉这个文件夹再装。"
-    echo "  更新好了"
-  elif [ ! -e "$DIR" ] && can_git; then
-    git clone --quiet --depth 1 -b "$BRANCH" "https://github.com/$REPO.git" "$DIR" || fail "下载失败，看看网络（上 GitHub 要开代理的话，先打开代理）。"
-    echo "  下载好了"
-  else
-    # 没有 git（新 Mac 上常见）：下载压缩包
-    TMP="$(mktemp -d)"
-    trap 'rm -rf "$TMP"' EXIT
-    curl -fsSL "https://codeload.github.com/$REPO/tar.gz/refs/heads/$BRANCH" | tar -xz -C "$TMP" \
-      || fail "下载失败，看看网络（上 GitHub 要开代理的话，先打开代理）。"
-    SRC="$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
-    [ -f "$SRC/serve.mjs" ] || fail "下载下来的东西不对。"
-    mkdir -p "$DIR"
-    rsync -a --delete --exclude .git --exclude local "$SRC/" "$DIR/"
-    echo "  下载好了"
+  mkdir -p "$DIR"
+  DIR="$(cd "$DIR" && pwd -P)"
+  if [ "$SRC" != "$DIR" ]; then
+    case "$DIR/" in "$SRC/"*) fail "安装目录不能放在源码目录内。" ;; esac
+    rsync -a --exclude .git --exclude .idea --exclude local --exclude node_modules "$SRC/" "$DIR/"
   fi
 
   # ---------- 3. Node ----------

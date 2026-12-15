@@ -36,4 +36,12 @@ for (;;) {
 await sleep(4000);
 await shot('e2e-3-done');
 console.log('final:', await ev(`JSON.stringify({title:document.title,crumb:document.getElementById('crumbs').textContent,figs:document.querySelectorAll('#main .view-fig').length,starters:document.querySelectorAll('.fq').length})`));
-ws.close(); p.kill(); fs.rmSync(prof, { recursive: true, force: true });
+ws.close();
+if (p.exitCode === null && p.signalCode === null) {
+  const exited = new Promise(resolve => p.once('exit', resolve));
+  p.kill();
+  const timer = setTimeout(() => p.kill('SIGKILL'), 5000);
+  await exited;
+  clearTimeout(timer);
+}
+fs.rmSync(prof, { recursive: true, force: true, maxRetries: 5 });
