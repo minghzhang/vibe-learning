@@ -1,0 +1,61 @@
+setup.mjs
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 3,29-34,38-41,82,86,90,92-93
+  s_4db022f8987b0e::t_6102291b02fc55 51
+template.html
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 6,192,320,612-615,617,626,853,993,1079,1160,1724,1829,1844,2223,2259,2300
+codex.mjs
+  s_4db022f8987b0e::t_a6f8ddfb82bc22 24,26,73,79,94,105,113,124,128,132-133
+  s_4db022f8987b0e::t_46ed0f31b97a2b 97-98,106,109
+  s_4db022f8987b0e::t_2cb293b86185f6 1-6,10-23,25,27-72,74-78,80-93,95-96,99-104,107-108,110-112,114-123,125-127,129-131,134-148
+  s_4db022f8987b0e::t_b5ae8348d83be8 7,9
+  s_4db022f8987b0e::t_f80cd71f3df634 8
+README.md
+  s_4db022f8987b0e::t_f80cd71f3df634 40
+  s_4db022f8987b0e::t_6102291b02fc55 42
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 5,19,21,23,25-26,29,33,35,47,52,57
+answer-spec.md
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 29
+schema.md
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 8
+codex.test.mjs
+  s_4db022f8987b0e::t_53f1f7ac42f063 1-49
+SKILL.md
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 3,35,37,41,45,50-52,57,61
+  s_4db022f8987b0e::t_6102291b02fc55 8
+install.sh
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 2,4,7-8,17,20,29-33,35-38,41-45,47-51
+package.json
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 4
+check.mjs
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 46,49,237,316,328,330,458
+  s_4db022f8987b0e::t_17d936687013e6 100,103,414,433
+  s_4db022f8987b0e::t_6102291b02fc55 101-102,104-106
+serve.mjs
+  s_4db022f8987b0e::t_2cb293b86185f6 9,14,31,288,300,470
+mac/make-app.mjs
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 6-7
+AGENTS.md
+  s_4db022f8987b0e::t_7ba08d555102cf 22
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 3,14,19-20,23,30-33,43,50,57,72
+docs/design.md
+  s_4db022f8987b0e::t_f80cd71f3df634 77
+  s_4db022f8987b0e::t_7bfc9d13d24b6d 11,29,52,79,81
+e2e.mjs
+  s_4db022f8987b0e::t_7e57bdc4a53a51 39-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.16",
+  "base_commit_sha": "13b945f6523998390426c1fbc6c342690456e965",
+  "prompts": {},
+  "sessions": {
+    "s_4db022f8987b0e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a27712-6472-7000-b278-96860038e315",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "landonzhang <landon.zhang@zoom.us>"
+    }
+  }
+}
